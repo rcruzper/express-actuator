@@ -2,7 +2,6 @@
 
 [![npm version](https://img.shields.io/npm/v/express-actuator.svg?style=flat)](https://badge.fury.io/js/express-actuator)
 [![CI](https://github.com/rcruzper/express-actuator/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/rcruzper/express-actuator/actions/workflows/ci.yml)
-[![Coverage Status](https://coveralls.io/repos/github/rcruzper/express-actuator/badge.svg?branch=master)](https://coveralls.io/github/rcruzper/express-actuator?branch=master)
 [![Known Vulnerabilities](https://snyk.io/test/npm/express-actuator/badge.svg)](https://snyk.io/test/npm/express-actuator)
 [![Libraries.io dependency status for latest release](https://img.shields.io/librariesio/release/npm/express-actuator)](https://libraries.io/npm/express-actuator)
 [![npm](https://img.shields.io/npm/dm/express-actuator)](https://www.npmjs.com/package/express-actuator)
