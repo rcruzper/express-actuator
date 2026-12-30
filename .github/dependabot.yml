@@ -21,6 +21,8 @@ updates:
       security-updates:
         applies-to: security-updates
         patterns: ["*"]
+        # Temporary until #143: their security fixes need Node.js 20 or later.
+        exclude-patterns: ["mocha", "serialize-javascript"]
 
   - package-ecosystem: github-actions
     directory: /
