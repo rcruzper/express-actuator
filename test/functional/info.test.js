@@ -5,7 +5,7 @@ const express = require('express')
 const chai = require('chai')
 const expect = chai.expect
 const actuator = require('../../lib')
-const mock = require('mock-fs')
+const projectFiles = require('../helpers/project-files')
 
 chai.use(require('dirty-chai'))
 
@@ -18,11 +18,11 @@ describe('GET /info', function () {
   })
 
   afterEach(function () {
-    mock.restore()
+    projectFiles.restore()
   })
 
   it('should return build when package.json exists and git.properties doesn\'t', function (done) {
-    mock({
+    projectFiles.use({
       './package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}'
     })
 
@@ -42,7 +42,7 @@ describe('GET /info', function () {
 
   it('should not return build when package.json does not exist', function (done) {
     // The behaviour of a package.json empty is the same as if file doesn't exists
-    mock({
+    projectFiles.use({
       'package.json': ''
     })
 
@@ -59,7 +59,7 @@ describe('GET /info', function () {
   })
 
   it('should return build and git when package.json and git.properties exists', function (done) {
-    mock({
+    projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
     })
@@ -81,7 +81,7 @@ describe('GET /info', function () {
   })
 
   it('should return the same response using the cache', function (done) {
-    mock({
+    projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
     })
@@ -117,7 +117,7 @@ describe('GET /info', function () {
   })
 
   it('should return commit.id as string when short commit id has an e', function (done) {
-    mock({
+    projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=296e115\ngit.commit.time=2016-11-18T13:16:39.000Z'
     })
@@ -145,11 +145,11 @@ describe('GET /info with infoGitMode', function () {
   })
 
   afterEach(function () {
-    mock.restore()
+    projectFiles.restore()
   })
 
   it('should return git full information when infoGitMode is full', function (done) {
-    mock({
+    projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.commit.id.abbrev=296e115\n' +
                 'git.commit.user.email=user@email.com\n' +
@@ -185,7 +185,7 @@ describe('GET /info with infoGitMode', function () {
   })
 
   it('should not return git information when infoGitMode not exists', function (done) {
-    mock({
+    projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.commit.id.abbrev=296e115\n' +
         'git.commit.user.email=user@email.com\n' +
@@ -219,11 +219,11 @@ describe('GET /info with infoDateFormat', function () {
   })
 
   afterEach(function () {
-    mock.restore()
+    projectFiles.restore()
   })
 
   it('should return git time formatted when infoDateFormat is defined', function (done) {
-    mock({
+    projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
     })
@@ -253,11 +253,11 @@ describe('GET /info with infoBuildOptions', function () {
   })
 
   afterEach(function () {
-    mock.restore()
+    projectFiles.restore()
   })
 
   it('should return build with added infoBuildOptions information when defined', function (done) {
-    mock({
+    projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}'
     })
 
