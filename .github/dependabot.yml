@@ -7,6 +7,10 @@ updates:
     cooldown:
       default-days: 7
     versioning-strategy: increase-if-necessary
+    # Temporary until #143: most new major versions need Node.js 18 or later.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       production-dependencies:
         dependency-type: production
