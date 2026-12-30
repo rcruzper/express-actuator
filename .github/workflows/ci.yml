@@ -29,3 +29,13 @@ jobs:
       - run: npm ci
 
       - run: npm test
+
+  result:
+    name: CI result
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - if: needs.test.result != 'success'
+        run: exit 1
