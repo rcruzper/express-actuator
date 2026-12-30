@@ -39,4 +39,4 @@ jobs:
           node-version: lts/*
           registry-url: https://registry.npmjs.org
 
-      - run: npm publish
+      - run: npm stage publish
