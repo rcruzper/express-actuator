@@ -30,6 +30,12 @@ describe('request basePath within options', function () {
     await assertHealthIsUp('/management/health')
   })
 
+  it('should add the missing leading slash to basePath', async function () {
+    app.use(actuator({ basePath: 'management' }))
+
+    await assertHealthIsUp('/management/health')
+  })
+
   it('should return 200 when options has unknown data', async function () {
     const options = {
       unknownData: 'data'
