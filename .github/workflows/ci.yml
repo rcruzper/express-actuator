@@ -26,13 +26,14 @@ jobs:
       - run: npm run lint
 
   test:
-    name: Node ${{ matrix.node-version }}
+    name: Node ${{ matrix.node-version }} · Express ${{ matrix.express }}
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
         node-version: [22, 24, 26]
+        express: [4, 5]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,16 +45,28 @@ jobs:
 
       - run: npm ci --ignore-scripts
 
+      # The lockfile has Express 4.
+      - if: ${{ matrix.express != 4 }}
+        run: npm install --no-save --ignore-scripts express@${{ matrix.express }}
+
       - run: npm test
 
   compatibility:
-    name: Compatibility on Node ${{ matrix.node-version }}
+    name: Compatibility on Node ${{ matrix.node-version }} · Express ${{ matrix.express }}
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
         node-version: [8, 10, 12, 14, 16, 18, 20, 22, 24, 26]
+        express: [4, 5]
+        # Express 5 needs Node 18 or later.
+        exclude:
+          - { node-version: 8, express: 5 }
+          - { node-version: 10, express: 5 }
+          - { node-version: 12, express: 5 }
+          - { node-version: 14, express: 5 }
+          - { node-version: 16, express: 5 }
         # Coverage thresholds need Node 22.8 or later, and the coverage is the same on every version.
         include:
           - node-version: 26
@@ -67,14 +80,14 @@ jobs:
         with:
           node-version: lts/*
 
-      - name: Install the packed package and Express 4 in an empty project
+      - name: Install the packed package and Express ${{ matrix.express }} in an empty project
         working-directory: ${{ runner.temp }}
         run: |
           mkdir compatibility
           cd compatibility
           npm init --yes > /dev/null
           npm pack "$GITHUB_WORKSPACE"
-          npm install --ignore-scripts ./express-actuator-*.tgz express@4
+          npm install --ignore-scripts ./express-actuator-*.tgz express@${{ matrix.express }}
           cp "$GITHUB_WORKSPACE/test/compatibility/packed-package.js" .
 
       - name: Set up Node ${{ matrix.node-version }} to run the compatibility test

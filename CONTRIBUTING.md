@@ -14,6 +14,7 @@ Please note that this project is released with a [Contributor Code of Conduct][c
 1. [Fork][fork] and clone the repository
 1. Configure and install the dependencies: `npm install`
 1. Make sure the linter and the tests pass on your machine: `npm run lint` and `npm test`
+1. CI also runs the tests with Express 5. To run them on your machine: `npm install --no-save express@5 && npm test`, and then `npm ci` to go back to Express 4
 1. Create a new branch: `git checkout -b my-branch-name`
 1. Make your change, add tests, and make sure the tests still pass
 1. Push to your fork and [submit a pull request][pr]
