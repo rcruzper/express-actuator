@@ -1,10 +1,9 @@
 # Express Actuator
 
-[![npm version](https://img.shields.io/npm/v/express-actuator.svg?style=flat)](https://badge.fury.io/js/express-actuator)
+[![npm version](https://img.shields.io/npm/v/express-actuator.svg?style=flat)](https://www.npmjs.com/package/express-actuator)
 [![CI](https://github.com/rcruzper/express-actuator/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/rcruzper/express-actuator/actions/workflows/ci.yml)
-[![Known Vulnerabilities](https://snyk.io/test/npm/express-actuator/badge.svg)](https://snyk.io/test/npm/express-actuator)
-[![Libraries.io dependency status for latest release](https://img.shields.io/librariesio/release/npm/express-actuator)](https://libraries.io/npm/express-actuator)
-[![npm](https://img.shields.io/npm/dm/express-actuator)](https://www.npmjs.com/package/express-actuator)
+[![Node.js version](https://img.shields.io/node/v/express-actuator)](https://www.npmjs.com/package/express-actuator)
+[![npm downloads](https://img.shields.io/npm/dm/express-actuator)](https://www.npmjs.com/package/express-actuator)
 
 This middleware creates a series of endpoints to help you monitor and manage your application when it's pushed to production. It's useful when you run your application on kubernetes and you are in need of endpoints for [readiness/liveness](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/) probe.
 
