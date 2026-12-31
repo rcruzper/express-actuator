@@ -2,7 +2,7 @@
 
 const { describe, it, beforeEach } = require('node:test')
 const assert = require('node:assert/strict')
-const request = require('supertest')
+const { get } = require('../helpers/request')
 const express = require('express')
 const actuator = require('../../lib')
 
@@ -10,7 +10,7 @@ let app
 
 describe('request basePath within options', function () {
   async function assertHealthIsUp (path) {
-    const res = await request(app).get(path)
+    const res = await get(app, path)
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')

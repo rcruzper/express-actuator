@@ -2,7 +2,7 @@
 
 const { describe, it } = require('node:test')
 const assert = require('node:assert/strict')
-const request = require('supertest')
+const { get } = require('../helpers/request')
 const express = require('express')
 const actuator = require('../../lib')
 
@@ -20,11 +20,11 @@ describe('custom endpoints', function () {
   it('should respond on the id of the custom endpoint and keep the default endpoints', async function () {
     const app = appWithCustomEndpoints([{ id: '/dependencies', controller: respondWith({ database: 'UP' }) }])
 
-    const custom = await request(app).get('/dependencies')
+    const custom = await get(app, '/dependencies')
     assert.equal(custom.statusCode, 200)
     assert.deepEqual(custom.body, { database: 'UP' })
 
-    const health = await request(app).get('/health')
+    const health = await get(app, '/health')
     assert.equal(health.statusCode, 200)
     assert.deepEqual(health.body, { status: 'UP' })
   })
@@ -32,7 +32,7 @@ describe('custom endpoints', function () {
   it('should add the missing slash to the id', async function () {
     const app = appWithCustomEndpoints([{ id: 'dependencies', controller: respondWith({ database: 'UP' }) }])
 
-    const res = await request(app).get('/dependencies')
+    const res = await get(app, '/dependencies')
     assert.equal(res.statusCode, 200)
     assert.deepEqual(res.body, { database: 'UP' })
   })
@@ -48,7 +48,7 @@ describe('custom endpoints', function () {
     it(`should replace the default endpoint when the id is ${id}`, async function () {
       const app = appWithCustomEndpoints([{ id, controller: respondWith({ custom: true }) }])
 
-      const res = await request(app).get(path)
+      const res = await get(app, path)
       assert.equal(res.statusCode, 200)
       assert.deepEqual(res.body, { custom: true })
     })
