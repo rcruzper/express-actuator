@@ -2,7 +2,7 @@
 
 const { describe, it, beforeEach } = require('node:test')
 const assert = require('node:assert/strict')
-const request = require('supertest')
+const { get } = require('../helpers/request')
 const express = require('express')
 const actuator = require('../../lib')
 
@@ -15,7 +15,7 @@ describe('GET /health', function () {
   })
 
   it('should return status UP', async function () {
-    const res = await request(app).get('/health')
+    const res = await get(app, '/health')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')

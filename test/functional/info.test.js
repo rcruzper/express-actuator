@@ -3,7 +3,7 @@
 const { describe, it, beforeEach, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('fs')
-const request = require('supertest')
+const { get } = require('../helpers/request')
 const express = require('express')
 const actuator = require('../../lib')
 const projectFiles = require('../helpers/project-files')
@@ -25,7 +25,7 @@ describe('GET /info', function () {
       './package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}'
     })
 
-    const res = await request(app).get('/info')
+    const res = await get(app, '/info')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
@@ -41,7 +41,7 @@ describe('GET /info', function () {
       'package.json': ''
     })
 
-    const res = await request(app).get('/info')
+    const res = await get(app, '/info')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
@@ -55,7 +55,7 @@ describe('GET /info', function () {
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
     })
 
-    const res = await request(app).get('/info')
+    const res = await get(app, '/info')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
@@ -72,11 +72,11 @@ describe('GET /info', function () {
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
     })
-    const first = await request(app).get('/info')
+    const first = await get(app, '/info')
 
     fs.writeFileSync('package.json', '{"name":"testName","description":"testDescription","version":"2.0.0"}')
     fs.writeFileSync('git.properties', 'git.branch=develop\ngit.commit.id.abbrev=2b35d35\ngit.commit.time=2017-01-01T00:00:00.000Z')
-    const second = await request(app).get('/info')
+    const second = await get(app, '/info')
 
     assert.equal(first.body.build.version, '1.0.0')
     assert.equal(first.body.git.branch, 'master')
@@ -89,7 +89,7 @@ describe('GET /info', function () {
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=296e115\ngit.commit.time=2016-11-18T13:16:39.000Z'
     })
 
-    const res = await request(app).get('/info')
+    const res = await get(app, '/info')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
@@ -126,7 +126,7 @@ describe('GET /info with infoGitMode', function () {
 
     app.use(actuator({ infoGitMode: 'full' }))
 
-    const res = await request(app).get('/info')
+    const res = await get(app, '/info')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
@@ -158,7 +158,7 @@ describe('GET /info with infoGitMode', function () {
 
     app.use(actuator({ infoGitMode: 'notexists' }))
 
-    const res = await request(app).get('/info')
+    const res = await get(app, '/info')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
@@ -185,7 +185,7 @@ describe('GET /info with infoDateFormat', function () {
 
     app.use(actuator({ infoDateFormat: 'YYYY-MM-DD' }))
 
-    const res = await request(app).get('/info')
+    const res = await get(app, '/info')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
@@ -218,7 +218,7 @@ describe('GET /info with infoBuildOptions', function () {
       }
     }))
 
-    const res = await request(app).get('/info')
+    const res = await get(app, '/info')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')

@@ -2,14 +2,14 @@
 
 const { describe, it, beforeEach } = require('node:test')
 const assert = require('node:assert/strict')
-const request = require('supertest')
+const { get } = require('../helpers/request')
 const express = require('express')
 const actuator = require('../../lib')
 
 let app
 
 async function assertHealthIsUp (path) {
-  const res = await request(app).get(path)
+  const res = await get(app, path)
 
   assert.equal(res.statusCode, 200)
   assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
@@ -28,7 +28,7 @@ describe('request basePath as string', function () {
     })
 
     it('should return 404 when basePath requested', async function () {
-      const res = await request(app).get('/management/health')
+      const res = await get(app, '/management/health')
 
       assert.equal(res.statusCode, 404)
     })
@@ -45,14 +45,14 @@ describe('request basePath as string', function () {
     })
 
     it('should return 404 when basePath not requested', async function () {
-      const res = await request(app).get('/health')
+      const res = await get(app, '/health')
 
       assert.equal(res.statusCode, 404)
     })
 
     for (const path of ['/management/info', '/management/metrics']) {
       it(`should return 200 when ${path} is requested`, async function () {
-        const res = await request(app).get(path)
+        const res = await get(app, path)
 
         assert.equal(res.statusCode, 200)
       })
