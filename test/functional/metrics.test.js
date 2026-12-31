@@ -1,8 +1,9 @@
 'use strict'
 
+const { describe, it, beforeEach } = require('node:test')
+const assert = require('node:assert/strict')
 const request = require('supertest')
 const express = require('express')
-const expect = require('chai').expect
 const actuator = require('../../lib')
 
 let app
@@ -13,19 +14,15 @@ describe('GET /metrics', function () {
     app.use(actuator())
   })
 
-  it('should return metrics', function (done) {
-    request(app)
-      .get('/metrics')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.mem.external).to.be.a('number')
-        expect(res.body.mem.heapTotal).to.be.a('number')
-        expect(res.body.mem.heapUsed).to.be.a('number')
-        expect(res.body.mem.rss).to.be.a('number')
-        expect(res.body.uptime).to.be.a('number')
-        done()
-      })
+  it('should return metrics', async function () {
+    const res = await request(app).get('/metrics')
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+    assert.equal(typeof res.body.mem.external, 'number')
+    assert.equal(typeof res.body.mem.heapTotal, 'number')
+    assert.equal(typeof res.body.mem.heapUsed, 'number')
+    assert.equal(typeof res.body.mem.rss, 'number')
+    assert.equal(typeof res.body.uptime, 'number')
   })
 })

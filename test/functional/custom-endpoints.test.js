@@ -1,8 +1,9 @@
 'use strict'
 
+const { describe, it } = require('node:test')
+const assert = require('node:assert/strict')
 const request = require('supertest')
 const express = require('express')
-const expect = require('chai').expect
 const actuator = require('../../lib')
 
 function appWithCustomEndpoints (customEndpoints) {
@@ -20,20 +21,20 @@ describe('custom endpoints', function () {
     const app = appWithCustomEndpoints([{ id: '/dependencies', controller: respondWith({ database: 'UP' }) }])
 
     const custom = await request(app).get('/dependencies')
-    expect(custom.statusCode).to.equal(200)
-    expect(custom.body).to.deep.equal({ database: 'UP' })
+    assert.equal(custom.statusCode, 200)
+    assert.deepEqual(custom.body, { database: 'UP' })
 
     const health = await request(app).get('/health')
-    expect(health.statusCode).to.equal(200)
-    expect(health.body).to.deep.equal({ status: 'UP' })
+    assert.equal(health.statusCode, 200)
+    assert.deepEqual(health.body, { status: 'UP' })
   })
 
   it('should add the missing slash to the id', async function () {
     const app = appWithCustomEndpoints([{ id: 'dependencies', controller: respondWith({ database: 'UP' }) }])
 
     const res = await request(app).get('/dependencies')
-    expect(res.statusCode).to.equal(200)
-    expect(res.body).to.deep.equal({ database: 'UP' })
+    assert.equal(res.statusCode, 200)
+    assert.deepEqual(res.body, { database: 'UP' })
   })
 
   const replacedEndpoints = [
@@ -48,8 +49,8 @@ describe('custom endpoints', function () {
       const app = appWithCustomEndpoints([{ id, controller: respondWith({ custom: true }) }])
 
       const res = await request(app).get(path)
-      expect(res.statusCode).to.equal(200)
-      expect(res.body).to.deep.equal({ custom: true })
+      assert.equal(res.statusCode, 200)
+      assert.deepEqual(res.body, { custom: true })
     })
   }
 })

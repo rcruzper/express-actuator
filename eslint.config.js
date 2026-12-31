@@ -3,10 +3,7 @@
 const neostandard = require('neostandard')
 
 module.exports = [
-  ...neostandard({
-    env: ['mocha'],
-    ignores: neostandard.resolveIgnoresFromGitignore()
-  }),
+  ...neostandard({ ignores: neostandard.resolveIgnoresFromGitignore() }),
   {
     files: ['lib/**/*.js', 'test/compatibility/**/*.js'],
     rules: {

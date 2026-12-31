@@ -1,44 +1,41 @@
 'use strict'
 
+const { describe, it, beforeEach } = require('node:test')
+const assert = require('node:assert/strict')
 const request = require('supertest')
 const express = require('express')
-const expect = require('chai').expect
 const actuator = require('../../lib')
 
 let app
 
 describe('request basePath within options', function () {
-  const makeRequest = function (path, done) {
-    request(app)
-      .get(path)
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.status).to.equal('UP')
-        done()
-      })
+  async function assertHealthIsUp (path) {
+    const res = await request(app).get(path)
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+    assert.equal(res.body.status, 'UP')
   }
 
   beforeEach(function () {
     app = express()
   })
 
-  it('should return 200 when options has basePath set', function (done) {
+  it('should return 200 when options has basePath set', async function () {
     const options = {
       basePath: '/management'
     }
 
     app.use(actuator(options))
-    makeRequest('/management/health', done)
+    await assertHealthIsUp('/management/health')
   })
 
-  it('should return 200 when options has unknown data', function (done) {
+  it('should return 200 when options has unknown data', async function () {
     const options = {
       unknownData: 'data'
     }
 
     app.use(actuator(options))
-    makeRequest('/health', done)
+    await assertHealthIsUp('/health')
   })
 })

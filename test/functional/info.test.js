@@ -1,14 +1,12 @@
 'use strict'
 
+const { describe, it, beforeEach, afterEach } = require('node:test')
+const assert = require('node:assert/strict')
 const fs = require('fs')
 const request = require('supertest')
 const express = require('express')
-const chai = require('chai')
-const expect = chai.expect
 const actuator = require('../../lib')
 const projectFiles = require('../helpers/project-files')
-
-chai.use(require('dirty-chai'))
 
 let app
 
@@ -22,63 +20,51 @@ describe('GET /info', function () {
     projectFiles.restore()
   })
 
-  it('should return build when package.json exists and git.properties doesn\'t', function (done) {
+  it('should return build when package.json exists and git.properties doesn\'t', async function () {
     projectFiles.use({
       './package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}'
     })
 
-    request(app)
-      .get('/info')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.build.name).to.equal('testName')
-        expect(res.body.build.description).to.equal('testDescription')
-        expect(res.body.build.version).to.equal('1.0.0')
-        expect(res.body.git).to.be.undefined()
-        done()
-      })
+    const res = await request(app).get('/info')
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+    assert.equal(res.body.build.name, 'testName')
+    assert.equal(res.body.build.description, 'testDescription')
+    assert.equal(res.body.build.version, '1.0.0')
+    assert.equal(res.body.git, undefined)
   })
 
-  it('should not return build when package.json does not exist', function (done) {
+  it('should not return build when package.json does not exist', async function () {
     // The behaviour of a package.json empty is the same as if file doesn't exists
     projectFiles.use({
       'package.json': ''
     })
 
-    request(app)
-      .get('/info')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.build).to.be.undefined()
-        expect(res.body.git).to.be.undefined()
-        done()
-      })
+    const res = await request(app).get('/info')
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+    assert.equal(res.body.build, undefined)
+    assert.equal(res.body.git, undefined)
   })
 
-  it('should return build and git when package.json and git.properties exists', function (done) {
+  it('should return build and git when package.json and git.properties exists', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
     })
 
-    request(app)
-      .get('/info')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.build.name).to.equal('testName')
-        expect(res.body.build.description).to.equal('testDescription')
-        expect(res.body.build.version).to.equal('1.0.0')
-        expect(res.body.git.branch).to.equal('master')
-        expect(res.body.git.commit.id).to.equal('1a24c24')
-        expect(res.body.git.commit.time).to.equal('2016-11-18T13:16:39.000Z')
-        done()
-      })
+    const res = await request(app).get('/info')
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+    assert.equal(res.body.build.name, 'testName')
+    assert.equal(res.body.build.description, 'testDescription')
+    assert.equal(res.body.build.version, '1.0.0')
+    assert.equal(res.body.git.branch, 'master')
+    assert.equal(res.body.git.commit.id, '1a24c24')
+    assert.equal(res.body.git.commit.time, '2016-11-18T13:16:39.000Z')
   })
 
   it('should not read package.json and git.properties again after the first request', async function () {
@@ -92,31 +78,27 @@ describe('GET /info', function () {
     fs.writeFileSync('git.properties', 'git.branch=develop\ngit.commit.id.abbrev=2b35d35\ngit.commit.time=2017-01-01T00:00:00.000Z')
     const second = await request(app).get('/info')
 
-    expect(first.body.build.version).to.equal('1.0.0')
-    expect(first.body.git.branch).to.equal('master')
-    expect(second.body).to.deep.equal(first.body)
+    assert.equal(first.body.build.version, '1.0.0')
+    assert.equal(first.body.git.branch, 'master')
+    assert.deepEqual(second.body, first.body)
   })
 
-  it('should return commit.id as string when short commit id has an e', function (done) {
+  it('should return commit.id as string when short commit id has an e', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=296e115\ngit.commit.time=2016-11-18T13:16:39.000Z'
     })
 
-    request(app)
-      .get('/info')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.build.name).to.equal('testName')
-        expect(res.body.build.description).to.equal('testDescription')
-        expect(res.body.build.version).to.equal('1.0.0')
-        expect(res.body.git.branch).to.equal('master')
-        expect(res.body.git.commit.id).to.equal('296e115')
-        expect(res.body.git.commit.time).to.equal('2016-11-18T13:16:39.000Z')
-        done()
-      })
+    const res = await request(app).get('/info')
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+    assert.equal(res.body.build.name, 'testName')
+    assert.equal(res.body.build.description, 'testDescription')
+    assert.equal(res.body.build.version, '1.0.0')
+    assert.equal(res.body.git.branch, 'master')
+    assert.equal(res.body.git.commit.id, '296e115')
+    assert.equal(res.body.git.commit.time, '2016-11-18T13:16:39.000Z')
   })
 })
 
@@ -129,7 +111,7 @@ describe('GET /info with infoGitMode', function () {
     projectFiles.restore()
   })
 
-  it('should return git full information when infoGitMode is full', function (done) {
+  it('should return git full information when infoGitMode is full', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.commit.id.abbrev=296e115\n' +
@@ -144,28 +126,24 @@ describe('GET /info with infoGitMode', function () {
 
     app.use(actuator({ infoGitMode: 'full' }))
 
-    request(app)
-      .get('/info')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.build.name).to.equal('testName')
-        expect(res.body.build.description).to.equal('testDescription')
-        expect(res.body.build.version).to.equal('1.0.0')
-        expect(res.body.git.commit.id).to.equal('296e115')
-        expect(res.body.git.commit.user.email).to.equal('user@email.com')
-        expect(res.body.git.commit.message.full).to.equal('first commit')
-        expect(res.body.git.commit.idFull).to.equal('296e115fe6285fea65ba81ea39d71d5b75f9ade0')
-        expect(res.body.git.commit.message.short).to.equal('first commit')
-        expect(res.body.git.commit.user.name).to.equal('User Name')
-        expect(res.body.git.branch).to.equal('master')
-        expect(res.body.git.commit.time).to.equal('2016-11-18T13:16:39.000Z')
-        done()
-      })
+    const res = await request(app).get('/info')
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+    assert.equal(res.body.build.name, 'testName')
+    assert.equal(res.body.build.description, 'testDescription')
+    assert.equal(res.body.build.version, '1.0.0')
+    assert.equal(res.body.git.commit.id, '296e115')
+    assert.equal(res.body.git.commit.user.email, 'user@email.com')
+    assert.equal(res.body.git.commit.message.full, 'first commit')
+    assert.equal(res.body.git.commit.idFull, '296e115fe6285fea65ba81ea39d71d5b75f9ade0')
+    assert.equal(res.body.git.commit.message.short, 'first commit')
+    assert.equal(res.body.git.commit.user.name, 'User Name')
+    assert.equal(res.body.git.branch, 'master')
+    assert.equal(res.body.git.commit.time, '2016-11-18T13:16:39.000Z')
   })
 
-  it('should not return git information when infoGitMode not exists', function (done) {
+  it('should not return git information when infoGitMode not exists', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.commit.id.abbrev=296e115\n' +
@@ -180,17 +158,13 @@ describe('GET /info with infoGitMode', function () {
 
     app.use(actuator({ infoGitMode: 'notexists' }))
 
-    request(app)
-      .get('/info')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.build.name).to.equal('testName')
-        expect(res.body.build.description).to.equal('testDescription')
-        expect(res.body.build.version).to.equal('1.0.0')
-        done()
-      })
+    const res = await request(app).get('/info')
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+    assert.equal(res.body.build.name, 'testName')
+    assert.equal(res.body.build.description, 'testDescription')
+    assert.equal(res.body.build.version, '1.0.0')
   })
 })
 
@@ -203,7 +177,7 @@ describe('GET /info with infoDateFormat', function () {
     projectFiles.restore()
   })
 
-  it('should return git time formatted when infoDateFormat is defined', function (done) {
+  it('should return git time formatted when infoDateFormat is defined', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
@@ -211,20 +185,16 @@ describe('GET /info with infoDateFormat', function () {
 
     app.use(actuator({ infoDateFormat: 'YYYY-MM-DD' }))
 
-    request(app)
-      .get('/info')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.build.name).to.equal('testName')
-        expect(res.body.build.description).to.equal('testDescription')
-        expect(res.body.build.version).to.equal('1.0.0')
-        expect(res.body.git.branch).to.equal('master')
-        expect(res.body.git.commit.id).to.equal('1a24c24')
-        expect(res.body.git.commit.time).to.equal('2016-11-18')
-        done()
-      })
+    const res = await request(app).get('/info')
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+    assert.equal(res.body.build.name, 'testName')
+    assert.equal(res.body.build.description, 'testDescription')
+    assert.equal(res.body.build.version, '1.0.0')
+    assert.equal(res.body.git.branch, 'master')
+    assert.equal(res.body.git.commit.id, '1a24c24')
+    assert.equal(res.body.git.commit.time, '2016-11-18')
   })
 })
 
@@ -237,7 +207,7 @@ describe('GET /info with infoBuildOptions', function () {
     projectFiles.restore()
   })
 
-  it('should return build with added infoBuildOptions information when defined', function (done) {
+  it('should return build with added infoBuildOptions information when defined', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}'
     })
@@ -248,17 +218,13 @@ describe('GET /info with infoBuildOptions', function () {
       }
     }))
 
-    request(app)
-      .get('/info')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.build.name).to.equal('testName')
-        expect(res.body.build.description).to.equal('testDescription')
-        expect(res.body.build.version).to.equal('1.0.0')
-        expect(res.body.build.test).to.equal('test')
-        done()
-      })
+    const res = await request(app).get('/info')
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+    assert.equal(res.body.build.name, 'testName')
+    assert.equal(res.body.build.description, 'testDescription')
+    assert.equal(res.body.build.version, '1.0.0')
+    assert.equal(res.body.build.test, 'test')
   })
 })
