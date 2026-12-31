@@ -54,6 +54,10 @@ jobs:
       fail-fast: false
       matrix:
         node-version: [8, 10, 12, 14, 16, 18, 20, 22, 24, 26]
+        # Coverage thresholds need Node 22.8 or later, and the coverage is the same on every version.
+        include:
+          - node-version: 26
+            coverage: true
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,7 +82,17 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - run: node compatibility.js
+      - if: ${{ !matrix.coverage }}
+        run: node compatibility.js
+        working-directory: ${{ runner.temp }}/compatibility
+
+      - name: Run the compatibility test with 100% coverage of the package
+        if: ${{ matrix.coverage }}
+        run: >-
+          node --test --experimental-test-coverage
+          --test-coverage-include="node_modules/express-actuator/**"
+          --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100
+          compatibility.js
         working-directory: ${{ runner.temp }}/compatibility
 
   result:
