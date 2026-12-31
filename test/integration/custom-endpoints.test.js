@@ -29,6 +29,15 @@ describe('custom endpoints', function () {
     assert.deepEqual(health.body, { status: 'UP' })
   })
 
+  it('should respond on the base path and the id', async function () {
+    const app = express()
+    app.use(actuator({ basePath: '/management', customEndpoints: [{ id: 'dependencies', controller: respondWith({ database: 'UP' }) }] }))
+
+    const res = await get(app, '/management/dependencies')
+    assert.equal(res.statusCode, 200)
+    assert.deepEqual(res.body, { database: 'UP' })
+  })
+
   it('should add the missing slash to the id', async function () {
     const app = appWithCustomEndpoints([{ id: 'dependencies', controller: respondWith({ database: 'UP' }) }])
 

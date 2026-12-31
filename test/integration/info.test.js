@@ -35,19 +35,30 @@ describe('GET /info', function () {
     assert.equal(res.body.git, undefined)
   })
 
-  it('should not return build when package.json does not exist', async function () {
-    // The behaviour of a package.json empty is the same as if file doesn't exists
-    projectFiles.use({
-      'package.json': ''
-    })
+  it('should not return build and git when package.json and git.properties do not exist', async function () {
+    projectFiles.use({})
 
     const res = await get(app, '/info')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
-    assert.equal(res.body.build, undefined)
-    assert.equal(res.body.git, undefined)
+    assert.deepEqual(res.body, {})
   })
+
+  for (const [description, content] of [['empty', ''], ['not valid JSON', '{']]) {
+    it(`should not return build when package.json is ${description}`, async function () {
+      projectFiles.use({
+        'package.json': content,
+        'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
+      })
+
+      const res = await get(app, '/info')
+
+      assert.equal(res.statusCode, 200)
+      assert.equal(res.body.build, undefined)
+      assert.equal(res.body.git.branch, 'master')
+    })
+  }
 
   it('should return build and git when package.json and git.properties exists', async function () {
     projectFiles.use({
@@ -180,7 +191,8 @@ describe('GET /info with infoDateFormat', function () {
   it('should return git time formatted when infoDateFormat is defined', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
-      'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
+      // Without a time zone, the commit time is the same date in every time zone of the test machine.
+      'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39'
     })
 
     app.use(actuator({ infoDateFormat: 'YYYY-MM-DD' }))
@@ -226,5 +238,17 @@ describe('GET /info with infoBuildOptions', function () {
     assert.equal(res.body.build.description, 'testDescription')
     assert.equal(res.body.build.version, '1.0.0')
     assert.equal(res.body.build.test, 'test')
+  })
+
+  it('should ignore infoBuildOptions when it is not an object', async function () {
+    projectFiles.use({
+      'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}'
+    })
+
+    app.use(actuator({ infoBuildOptions: 'text' }))
+
+    const res = await get(app, '/info')
+
+    assert.deepEqual(res.body.build, { name: 'testName', description: 'testDescription', version: '1.0.0' })
   })
 })
