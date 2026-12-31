@@ -1,5 +1,6 @@
 'use strict'
 
+const fs = require('fs')
 const request = require('supertest')
 const express = require('express')
 const chai = require('chai')
@@ -80,40 +81,20 @@ describe('GET /info', function () {
       })
   })
 
-  it('should return the same response using the cache', function (done) {
+  it('should not read package.json and git.properties again after the first request', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
     })
+    const first = await request(app).get('/info')
 
-    request(app)
-      .get('/info')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.build.name).to.equal('testName')
-        expect(res.body.build.description).to.equal('testDescription')
-        expect(res.body.build.version).to.equal('1.0.0')
-        expect(res.body.git.branch).to.equal('master')
-        expect(res.body.git.commit.id).to.equal('1a24c24')
-        expect(res.body.git.commit.time).to.equal('2016-11-18T13:16:39.000Z')
-      })
+    fs.writeFileSync('package.json', '{"name":"testName","description":"testDescription","version":"2.0.0"}')
+    fs.writeFileSync('git.properties', 'git.branch=develop\ngit.commit.id.abbrev=2b35d35\ngit.commit.time=2017-01-01T00:00:00.000Z')
+    const second = await request(app).get('/info')
 
-    request(app)
-      .get('/info')
-      .end(function (err, res) {
-        if (err) return err
-        expect(res.statusCode).to.equal(200)
-        expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-        expect(res.body.build.name).to.equal('testName')
-        expect(res.body.build.description).to.equal('testDescription')
-        expect(res.body.build.version).to.equal('1.0.0')
-        expect(res.body.git.branch).to.equal('master')
-        expect(res.body.git.commit.id).to.equal('1a24c24')
-        expect(res.body.git.commit.time).to.equal('2016-11-18T13:16:39.000Z')
-        done()
-      })
+    expect(first.body.build.version).to.equal('1.0.0')
+    expect(first.body.git.branch).to.equal('master')
+    expect(second.body).to.deep.equal(first.body)
   })
 
   it('should return commit.id as string when short commit id has an e', function (done) {

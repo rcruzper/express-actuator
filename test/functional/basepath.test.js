@@ -65,6 +65,13 @@ describe('request basePath as string', function () {
         })
     })
 
+    for (const path of ['/management/info', '/management/metrics']) {
+      it(`should return 200 when ${path} is requested`, async function () {
+        const res = await request(app).get(path)
+        expect(res.statusCode).to.equal(200)
+      })
+    }
+
     it('should return 200 when basePath is empty', function (done) {
       app.use(actuator(''))
       request(app)
