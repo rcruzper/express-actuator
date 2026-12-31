@@ -17,6 +17,13 @@ async function assertHealthIsUp (path) {
 }
 
 describe('request basePath as string', function () {
+  it('should add the missing leading slash to basePath', async function () {
+    app = express()
+    app.use(actuator('management'))
+
+    await assertHealthIsUp('/management/health')
+  })
+
   describe('if is not set', function () {
     beforeEach(function () {
       app = express()
@@ -62,12 +69,6 @@ describe('request basePath as string', function () {
       app.use(actuator(''))
 
       await assertHealthIsUp('/health')
-    })
-
-    it('should return 200 when basePath doesn\'t have slash', async function () {
-      app.use(actuator('management'))
-
-      await assertHealthIsUp('/management/health')
     })
   })
 })
