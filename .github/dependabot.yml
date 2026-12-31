@@ -7,7 +7,7 @@ updates:
     cooldown:
       default-days: 7
     versioning-strategy: increase-if-necessary
-    # Temporary until #143: most new major versions need Node.js 18 or later.
+    # Temporary until #174: properties-reader 3 needs Node.js 18 or later, and the tests must keep Express 4.
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
@@ -21,8 +21,6 @@ updates:
       security-updates:
         applies-to: security-updates
         patterns: ["*"]
-        # Temporary until #143: their security fixes need Node.js 20 or later.
-        exclude-patterns: ["mocha", "serialize-javascript"]
 
   - package-ecosystem: github-actions
     directory: /
