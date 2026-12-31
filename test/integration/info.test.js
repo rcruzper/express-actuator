@@ -252,3 +252,39 @@ describe('info endpoint with infoBuildOptions', function () {
     assert.deepEqual(res.body.build, { name: 'testName', description: 'testDescription', version: '1.0.0' })
   })
 })
+
+describe('info endpoint with two actuator instances', function () {
+  afterEach(function () {
+    projectFiles.restore()
+  })
+
+  it('keeps the options of each instance separate', async function () {
+    projectFiles.use({
+      'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
+      'git.properties': 'git.branch=master\ngit.commit.id.abbrev=296e115\n' +
+        'git.commit.id=296e115fe6285fea65ba81ea39d71d5b75f9ade0\n' +
+        'git.commit.user.email=user@email.com\ngit.commit.user.name=User Name\n' +
+        'git.commit.message.full=first commit\ngit.commit.message.short=first commit\n' +
+        'git.commit.time=2016-11-18T13:16:39'
+    })
+    app = express()
+    app.use(actuator({ basePath: '/simple' }))
+    app.use(actuator({
+      basePath: '/full',
+      infoGitMode: 'full',
+      infoDateFormat: 'YYYY-MM-DD',
+      infoBuildOptions: { environment: 'full' }
+    }))
+
+    const simple = await get(app, '/simple/info')
+    const full = await get(app, '/full/info')
+
+    assert.deepEqual(simple.body, {
+      build: { name: 'testName', description: 'testDescription', version: '1.0.0' },
+      git: { branch: 'master', commit: { id: '296e115', time: '2016-11-18T13:16:39' } }
+    })
+    assert.equal(full.body.build.environment, 'full')
+    assert.equal(full.body.git.commit.idFull, '296e115fe6285fea65ba81ea39d71d5b75f9ade0')
+    assert.equal(full.body.git.commit.time, '2016-11-18')
+  })
+})
