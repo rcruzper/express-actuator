@@ -8,13 +8,13 @@ const actuator = require('../../lib')
 
 let app
 
-describe('GET /health', function () {
+describe('health endpoint', function () {
   beforeEach(function () {
     app = express()
     app.use(actuator())
   })
 
-  it('should return status UP', async function () {
+  it('returns the status UP', async function () {
     const res = await get(app, '/health')
 
     assert.equal(res.statusCode, 200)

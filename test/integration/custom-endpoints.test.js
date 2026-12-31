@@ -17,7 +17,7 @@ function respondWith (body) {
 }
 
 describe('custom endpoints', function () {
-  it('should respond on the id of the custom endpoint and keep the default endpoints', async function () {
+  it('responds on the id of the custom endpoint and keeps the default endpoints', async function () {
     const app = appWithCustomEndpoints([{ id: '/dependencies', controller: respondWith({ database: 'UP' }) }])
 
     const custom = await get(app, '/dependencies')
@@ -29,7 +29,7 @@ describe('custom endpoints', function () {
     assert.deepEqual(health.body, { status: 'UP' })
   })
 
-  it('should respond on the base path and the id', async function () {
+  it('responds on the base path and the id', async function () {
     const app = express()
     app.use(actuator({ basePath: '/management', customEndpoints: [{ id: 'dependencies', controller: respondWith({ database: 'UP' }) }] }))
 
@@ -38,7 +38,7 @@ describe('custom endpoints', function () {
     assert.deepEqual(res.body, { database: 'UP' })
   })
 
-  it('should add the missing slash to the id', async function () {
+  it('adds the missing leading slash to the id', async function () {
     const app = appWithCustomEndpoints([{ id: 'dependencies', controller: respondWith({ database: 'UP' }) }])
 
     const res = await get(app, '/dependencies')
@@ -54,7 +54,7 @@ describe('custom endpoints', function () {
   ]
 
   for (const { id, path } of replacedEndpoints) {
-    it(`should replace the default endpoint when the id is ${id}`, async function () {
+    it(`replaces the default endpoint when the id is ${id}`, async function () {
       const app = appWithCustomEndpoints([{ id, controller: respondWith({ custom: true }) }])
 
       const res = await get(app, path)

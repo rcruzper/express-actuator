@@ -27,7 +27,7 @@ describe('deprecated string option', function () {
     projectFiles.restore()
   })
 
-  it('should serve the endpoints under the base path of the string', async function () {
+  it('serves the endpoints under the base path of the string', async function () {
     const app = appWithActuator('/management')
 
     for (const endpoint of ['/health', '/info', '/metrics']) {
@@ -37,7 +37,7 @@ describe('deprecated string option', function () {
     assert.equal((await get(app, '/health')).statusCode, 404)
   })
 
-  it('should add the missing leading slash to the base path', async function () {
+  it('adds the missing leading slash to the base path', async function () {
     const app = appWithActuator('management')
 
     const res = await get(app, '/management/health')
@@ -45,7 +45,7 @@ describe('deprecated string option', function () {
     assert.equal(res.statusCode, 200)
   })
 
-  it('should serve the endpoints on the root when the string is empty', async function () {
+  it('serves the endpoints on the root when the string is empty', async function () {
     const app = appWithActuator('')
 
     const res = await get(app, '/health')
@@ -53,7 +53,7 @@ describe('deprecated string option', function () {
     assert.equal(res.statusCode, 200)
   })
 
-  it('should not return git information in /info', async function () {
+  it('returns no git information in the info endpoint', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
@@ -67,11 +67,11 @@ describe('deprecated string option', function () {
     })
   })
 
-  it('should show a deprecation warning', function () {
+  it('shows a deprecation warning', function () {
     assert.ok(warningsOf('/management').includes(`DeprecationWarning: ${deprecationMessage}`))
   })
 
-  it('should not show a deprecation warning with the options object', function () {
+  it('shows no deprecation warning with the options object', function () {
     assert.doesNotMatch(warningsOf({ basePath: '/management' }), /DeprecationWarning/)
   })
 })

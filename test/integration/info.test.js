@@ -10,7 +10,7 @@ const projectFiles = require('../helpers/project-files')
 
 let app
 
-describe('GET /info', function () {
+describe('info endpoint', function () {
   beforeEach(function () {
     app = express()
     app.use(actuator())
@@ -20,7 +20,7 @@ describe('GET /info', function () {
     projectFiles.restore()
   })
 
-  it('should return build when package.json exists and git.properties doesn\'t', async function () {
+  it('returns only the build when git.properties does not exist', async function () {
     projectFiles.use({
       './package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}'
     })
@@ -35,7 +35,7 @@ describe('GET /info', function () {
     assert.equal(res.body.git, undefined)
   })
 
-  it('should not return build and git when package.json and git.properties do not exist', async function () {
+  it('returns no build and no git information when package.json and git.properties do not exist', async function () {
     projectFiles.use({})
 
     const res = await get(app, '/info')
@@ -46,7 +46,7 @@ describe('GET /info', function () {
   })
 
   for (const [description, content] of [['empty', ''], ['not valid JSON', '{']]) {
-    it(`should not return build when package.json is ${description}`, async function () {
+    it(`returns no build when package.json is ${description}`, async function () {
       projectFiles.use({
         'package.json': content,
         'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
@@ -60,7 +60,7 @@ describe('GET /info', function () {
     })
   }
 
-  it('should return build and git when package.json and git.properties exists', async function () {
+  it('returns the build and the git information when package.json and git.properties exist', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
@@ -78,7 +78,7 @@ describe('GET /info', function () {
     assert.equal(res.body.git.commit.time, '2016-11-18T13:16:39.000Z')
   })
 
-  it('should not read package.json and git.properties again after the first request', async function () {
+  it('does not read package.json and git.properties again after the first request', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=1a24c24\ngit.commit.time=2016-11-18T13:16:39.000Z'
@@ -94,7 +94,7 @@ describe('GET /info', function () {
     assert.deepEqual(second.body, first.body)
   })
 
-  it('should return commit.id as string when short commit id has an e', async function () {
+  it('returns a commit id like 296e115 as text, not as a number', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.branch=master\ngit.commit.id.abbrev=296e115\ngit.commit.time=2016-11-18T13:16:39.000Z'
@@ -113,7 +113,7 @@ describe('GET /info', function () {
   })
 })
 
-describe('GET /info with infoGitMode', function () {
+describe('info endpoint with infoGitMode', function () {
   beforeEach(function () {
     app = express()
   })
@@ -122,7 +122,7 @@ describe('GET /info with infoGitMode', function () {
     projectFiles.restore()
   })
 
-  it('should return git full information when infoGitMode is full', async function () {
+  it('returns the full git information when infoGitMode is full', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.commit.id.abbrev=296e115\n' +
@@ -154,7 +154,7 @@ describe('GET /info with infoGitMode', function () {
     assert.equal(res.body.git.commit.time, '2016-11-18T13:16:39.000Z')
   })
 
-  it('should not return git information when infoGitMode not exists', async function () {
+  it('returns no git information when infoGitMode is unknown', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       'git.properties': 'git.commit.id.abbrev=296e115\n' +
@@ -179,7 +179,7 @@ describe('GET /info with infoGitMode', function () {
   })
 })
 
-describe('GET /info with infoDateFormat', function () {
+describe('info endpoint with infoDateFormat', function () {
   beforeEach(function () {
     app = express()
   })
@@ -188,7 +188,7 @@ describe('GET /info with infoDateFormat', function () {
     projectFiles.restore()
   })
 
-  it('should return git time formatted when infoDateFormat is defined', async function () {
+  it('formats the commit time with infoDateFormat', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}',
       // Without a time zone, the commit time is the same date in every time zone of the test machine.
@@ -210,7 +210,7 @@ describe('GET /info with infoDateFormat', function () {
   })
 })
 
-describe('GET /info with infoBuildOptions', function () {
+describe('info endpoint with infoBuildOptions', function () {
   beforeEach(function () {
     app = express()
   })
@@ -219,7 +219,7 @@ describe('GET /info with infoBuildOptions', function () {
     projectFiles.restore()
   })
 
-  it('should return build with added infoBuildOptions information when defined', async function () {
+  it('adds infoBuildOptions to the build', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}'
     })
@@ -240,7 +240,7 @@ describe('GET /info with infoBuildOptions', function () {
     assert.equal(res.body.build.test, 'test')
   })
 
-  it('should ignore infoBuildOptions when it is not an object', async function () {
+  it('ignores infoBuildOptions when it is not an object', async function () {
     projectFiles.use({
       'package.json': '{"name":"testName","description":"testDescription","version":"1.0.0"}'
     })

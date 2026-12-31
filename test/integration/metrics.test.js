@@ -8,13 +8,13 @@ const actuator = require('../../lib')
 
 let app
 
-describe('GET /metrics', function () {
+describe('metrics endpoint', function () {
   beforeEach(function () {
     app = express()
     app.use(actuator())
   })
 
-  it('should return metrics', async function () {
+  it('returns the memory usage and the uptime', async function () {
     const res = await get(app, '/metrics')
 
     assert.equal(res.statusCode, 200)
