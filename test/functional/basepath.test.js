@@ -1,11 +1,20 @@
 'use strict'
 
+const { describe, it, beforeEach } = require('node:test')
+const assert = require('node:assert/strict')
 const request = require('supertest')
 const express = require('express')
-const expect = require('chai').expect
 const actuator = require('../../lib')
 
 let app
+
+async function assertHealthIsUp (path) {
+  const res = await request(app).get(path)
+
+  assert.equal(res.statusCode, 200)
+  assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
+  assert.equal(res.body.status, 'UP')
+}
 
 describe('request basePath as string', function () {
   describe('if is not set', function () {
@@ -14,26 +23,14 @@ describe('request basePath as string', function () {
       app.use(actuator())
     })
 
-    it('should return 200 when basePath not requested', function (done) {
-      request(app)
-        .get('/health')
-        .end(function (err, res) {
-          if (err) return err
-          expect(res.statusCode).to.equal(200)
-          expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-          expect(res.body.status).to.equal('UP')
-          done()
-        })
+    it('should return 200 when basePath not requested', async function () {
+      await assertHealthIsUp('/health')
     })
 
-    it('should return 404 when basePath requested', function (done) {
-      request(app)
-        .get('/management/health')
-        .end(function (err, res) {
-          if (err) return err
-          expect(res.statusCode).to.equal(404)
-          done()
-        })
+    it('should return 404 when basePath requested', async function () {
+      const res = await request(app).get('/management/health')
+
+      assert.equal(res.statusCode, 404)
     })
   })
 
@@ -43,59 +40,34 @@ describe('request basePath as string', function () {
       app.use(actuator('/management'))
     })
 
-    it('should return 200 when basePath requested', function (done) {
-      request(app)
-        .get('/management/health')
-        .end(function (err, res) {
-          if (err) return err
-          expect(res.statusCode).to.equal(200)
-          expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-          expect(res.body.status).to.equal('UP')
-          done()
-        })
+    it('should return 200 when basePath requested', async function () {
+      await assertHealthIsUp('/management/health')
     })
 
-    it('should return 404 when basePath not requested', function (done) {
-      request(app)
-        .get('/health')
-        .end(function (err, res) {
-          if (err) return err
-          expect(res.statusCode).to.equal(404)
-          done()
-        })
+    it('should return 404 when basePath not requested', async function () {
+      const res = await request(app).get('/health')
+
+      assert.equal(res.statusCode, 404)
     })
 
     for (const path of ['/management/info', '/management/metrics']) {
       it(`should return 200 when ${path} is requested`, async function () {
         const res = await request(app).get(path)
-        expect(res.statusCode).to.equal(200)
+
+        assert.equal(res.statusCode, 200)
       })
     }
 
-    it('should return 200 when basePath is empty', function (done) {
+    it('should return 200 when basePath is empty', async function () {
       app.use(actuator(''))
-      request(app)
-        .get('/health')
-        .end(function (err, res) {
-          if (err) return err
-          expect(res.statusCode).to.equal(200)
-          expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-          expect(res.body.status).to.equal('UP')
-          done()
-        })
+
+      await assertHealthIsUp('/health')
     })
 
-    it('should return 200 when basePath doesn\'t have slash', function (done) {
+    it('should return 200 when basePath doesn\'t have slash', async function () {
       app.use(actuator('management'))
-      request(app)
-        .get('/management/health')
-        .end(function (err, res) {
-          if (err) return err
-          expect(res.statusCode).to.equal(200)
-          expect(res.headers['content-type']).to.equal('application/json; charset=utf-8')
-          expect(res.body.status).to.equal('UP')
-          done()
-        })
+
+      await assertHealthIsUp('/management/health')
     })
   })
 })
