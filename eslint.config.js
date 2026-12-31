@@ -1,8 +1,10 @@
 'use strict'
 
+const js = require('@eslint/js')
 const neostandard = require('neostandard')
 
 module.exports = [
+  js.configs.recommended,
   ...neostandard({ ignores: neostandard.resolveIgnoresFromGitignore() }),
   {
     files: ['lib/**/*.js', 'test/compatibility/**/*.js'],
