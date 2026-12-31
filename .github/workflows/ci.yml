@@ -75,7 +75,7 @@ jobs:
           npm init --yes > /dev/null
           npm pack "$GITHUB_WORKSPACE"
           npm install --ignore-scripts ./express-actuator-*.tgz express@4
-          cp "$GITHUB_WORKSPACE/test/compatibility/compatibility.js" .
+          cp "$GITHUB_WORKSPACE/test/compatibility/packed-package.js" .
 
       - name: Set up Node ${{ matrix.node-version }} to run the compatibility test
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -83,7 +83,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - if: ${{ !matrix.coverage }}
-        run: node compatibility.js
+        run: node packed-package.js
         working-directory: ${{ runner.temp }}/compatibility
 
       - name: Run the compatibility test with 100% coverage of the package
@@ -92,7 +92,7 @@ jobs:
           node --test --experimental-test-coverage
           --test-coverage-include="node_modules/express-actuator/**"
           --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100
-          compatibility.js
+          packed-package.js
         working-directory: ${{ runner.temp }}/compatibility
 
   result:

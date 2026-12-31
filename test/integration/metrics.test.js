@@ -8,17 +8,21 @@ const actuator = require('../../lib')
 
 let app
 
-describe('GET /health', function () {
+describe('metrics endpoint', function () {
   beforeEach(function () {
     app = express()
     app.use(actuator())
   })
 
-  it('should return status UP', async function () {
-    const res = await get(app, '/health')
+  it('returns the memory usage and the uptime', async function () {
+    const res = await get(app, '/metrics')
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers['content-type'], 'application/json; charset=utf-8')
-    assert.equal(res.body.status, 'UP')
+    assert.equal(typeof res.body.mem.external, 'number')
+    assert.equal(typeof res.body.mem.heapTotal, 'number')
+    assert.equal(typeof res.body.mem.heapUsed, 'number')
+    assert.equal(typeof res.body.mem.rss, 'number')
+    assert.equal(typeof res.body.uptime, 'number')
   })
 })
